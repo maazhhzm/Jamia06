@@ -1,0 +1,937 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#00695c">
+    <title>تطبيق الجمعية الذكية - النسخة الشاملة</title>
+    <style>
+        :root {
+            --primary: #00695c;
+            --primary-light: #4db6ac;
+            --primary-dark: #004d40;
+            --accent: #fbc02d;
+            --bg: #f4f7f6;
+            --surface: #ffffff;
+            --text: #263238;
+            --text-light: #546e7a;
+            --danger: #d32f2f;
+            --success: #388e3c;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --nav-height: 70px;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: calc(var(--nav-height) + 20px);
+            line-height: 1.6;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,105,92,0.3);
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        header h1 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.5px; }
+        header p { margin: 8px 0 0; opacity: 0.9; font-size: 0.95rem; }
+        .current-hijri-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* --- Navigation --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background: var(--surface);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+            z-index: 100;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+        .nav-item {
+            text-align: center;
+            color: #90a4ae;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            padding: 5px 0;
+        }
+        .nav-item.active { color: var(--primary); transform: translateY(-3px); }
+        .nav-icon {
+            font-size: 1.6rem;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .nav-label { font-size: 0.75rem; font-weight: 600; }
+
+        /* --- Layout --- */
+        main { padding: 0 1rem; max-width: 800px; margin: 0 auto; }
+        .section { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .section.active { display: block; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Components --- */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 0.8rem;
+        }
+        .card-title { margin: 0; font-size: 1.1rem; color: var(--primary); font-weight: 700; }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            gap: 8px;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(0,105,92,0.3); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-danger { background: #ffebee; color: var(--danger); border: 1px solid #ffcdd2; }
+        .btn-sm { width: auto; padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px; }
+        .btn-secondary { background: #f5f5f5; color: #333; border: 1px solid #ddd; }
+        .btn-print { 
+            background: white; color: var(--text); border: 1px solid #ccc; 
+            font-size: 0.9rem; padding: 6px 12px; width: auto;
+        }
+        .btn-print:hover { background: #f0f0f0; }
+        
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--text); }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eceff1;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            background: #fafafa;
+        }
+        input:focus { border-color: var(--primary-light); background: white; }
+
+        /* --- Dashboard Specifics --- */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .stat-box {
+            background: linear-gradient(145deg, #ffffff, #f9fafb);
+            padding: 1.2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            border: 1px solid #eee;
+        }
+        .stat-val { font-size: 1.4rem; font-weight: 800; color: var(--primary-dark); }
+        .stat-lbl { font-size: 0.8rem; color: var(--text-light); margin-top: 4px; }
+
+        .current-turn-card {
+            border: 2px solid var(--accent);
+            background: #fffde7;
+            text-align: center;
+        }
+        .turn-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 10px;
+        }
+        .highlight-amount { color: var(--primary-dark); font-size: 1.3rem; font-weight: bold; }
+
+        /* --- Member List --- */
+        .member-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .member-row:last-child { border-bottom: none; }
+        .m-info h4 { margin: 0 0 4px 0; font-size: 1rem; }
+        .m-sub { font-size: 0.8rem; color: var(--text-light); }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 4px;}
+        .badge-green { background: #e8f5e9; color: var(--success); }
+        .badge-orange { background: #fff3e0; color: #ef6c00; }
+        .badge-blue { background: #e3f2fd; color: #1565c0; }
+
+        /* --- Timeline Report --- */
+        .timeline {
+            position: relative;
+            padding-right: 20px;
+            border-right: 2px solid #eceff1;
+            margin-right: 10px;
+        }
+        .timeline-item { position: relative; margin-bottom: 1.5rem; }
+        .timeline-dot {
+            position: absolute;
+            right: -26px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            background: var(--primary);
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .timeline-content {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        .t-month { font-size: 0.9rem; color: var(--accent); font-weight: bold; display: block; margin-bottom: 2px; }
+        .t-greg { font-size: 0.75rem; color: var(--text-light); display: block; margin-bottom: 8px; }
+        .t-amount { font-weight: bold; color: var(--primary-dark); }
+
+        /* --- Tables --- */
+        .table-responsive { overflow-x: auto; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; min-width: 400px; font-size: 0.9rem; }
+        th { text-align: right; padding: 10px; background: #f1f3f4; color: var(--text-light); font-weight: 600; border-bottom: 2px solid #ddd;}
+        td { padding: 10px; border-bottom: 1px solid #eee; }
+        tr:last-child td { border-bottom: none; }
+        
+        /* Sub table for history details */
+        .history-details {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+            display: none; 
+            font-size: 0.85rem;
+        }
+        .history-details.show { display: block; animation: slideDown 0.3s ease; }
+        @keyframes slideDown { from { opacity:0; transform: translateY(-5px); } to { opacity:1; transform: translateY(0); } }
+
+        /* --- Toast --- */
+        #toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #323232;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 200;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        
+        /* Helper */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+
+        /* --- PRINT STYLES --- */
+        @media print {
+            .bottom-nav, .btn:not(.btn-print), header p, .current-hijri-badge, .hidden-print {
+                display: none !important;
+            }
+            body { 
+                background: white; 
+                color: black; 
+                padding-bottom: 0; 
+            }
+            main { padding: 0; max-width: 100%; }
+            .section { display: none !important; }
+            .section.active { display: block !important; }
+            .card { 
+                box-shadow: none; 
+                border: 1px solid #ddd; 
+                border-radius: 0; 
+                break-inside: avoid; 
+                margin-bottom: 20px;
+            }
+            .card-header {
+                border-bottom: 1px solid #000;
+            }
+            .btn-print { border: 1px solid #000; color: #000; }
+            /* Hide input fields in forms if needed, or keep them */
+            input, button { border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>جمعيتي الذكية</h1>
+    <div class="current-hijri-badge" id="headerHijriDate">...</div>
+    <p>إدارة الجمعيات الدورية بسهولة</p>
+</header>
+
+<main>
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section active">
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-val" id="dashTotal">0</div>
+                <div class="stat-lbl">إجمالي الجمعية</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="dashMembers">0</div>
+                <div class="stat-lbl">عدد الأعضاء</div>
+            </div>
+        </div>
+        <br>
+
+        <div class="card current-turn-card" id="currentTurnCard">
+            <div class="card-header" style="justify-content: center; border-bottom: none; padding-bottom: 0;">
+                <span class="card-title" style="margin:0;">🏆 الدور الحالي</span>
+            </div>
+            <div id="currentTurnContent"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">إغلاق الشهر وتوزيع المبلغ</span>
+            </div>
+            
+            <!-- Date Picker Added Here -->
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="closeMonthDate">اختر تاريخ التسليم الفعلي:</label>
+                <input type="date" id="closeMonthDate" required>
+            </div>
+
+            <button class="btn btn-primary" onclick="app.closeMonth()">
+                <span>📅</span> إغلاق شهر <span id="nextMonthName"></span> وتوزيع المبلغ
+            </button>
+        </div>
+
+        <!-- NEW DASHBOARD TABLE -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📊 جدول الاستلام (الدورة الحالية)</span>
+                <button class="btn btn-print" onclick="window.print()">طباعة 🖨️</button>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-light); margin-top:-10px; margin-bottom:10px;">
+                يوضح الشهر المتوقع لكل عضو بناءً على تاريخ البداية والترتيب.
+            </p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم العضو</th>
+                            <th>الشهر الهجري المتوقع</th>
+                            <th>مبلغ الاستلام</th>
+                            <th>حالة الاستلام</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashOverviewBody">
+                        <!-- JS will populate this -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- END NEW DASHBOARD TABLE -->
+
+    </section>
+
+    <!-- PARTICIPANTS -->
+    <section id="participants" class="section">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">إضافة عضو جديد</span>
+            </div>
+            <form id="addMemberForm" onsubmit="app.addMember(event)">
+                <div class="form-group">
+                    <label>اسم العضو (كاملاً)</label>
+                    <input type="text" id="memName" placeholder="أدخل الاسم" required>
+                </div>
+                <div class="stats-container" style="gap: 10px;">
+                    <div class="form-group" style="margin:0;">
+                        <label>الترتيب (الدور)</label>
+                        <input type="number" id="memOrder" min="1" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>عدد الأسهم</label>
+                        <input type="number" id="memShares" value="1" min="1" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 10px;">إضافة للقائمة</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">قائمة الأعضاء</span>
+                <button class="btn btn-print" onclick="window.print()">طباعة 🖨️</button>
+            </div>
+            <div id="membersList"></div>
+        </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="reports" class="section">
+        <!-- Current Status Report -->
+        <div class="card" style="border-right: 5px solid var(--accent);">
+            <div class="card-header">
+                <span class="card-title">📋 تقرير الحالة الحالية</span>
+                <button class="btn btn-print" onclick="window.print()">طباعة 🖨️</button>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-light); margin-top:-10px;">
+                يوضح حالة دفع الأعضاء للدورة الحالية (الجاري إغلاقها).
+            </p>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>العضو</th>
+                            <th>الدفع</th>
+                            <th>ملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportCurrentBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Receipt History (Timeline) -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📅 سجل الاستلام (الجدول الزمني)</span>
+                <button class="btn btn-print" onclick="window.print()">طباعة 🖨️</button>
+            </div>
+            <div id="historyTimeline" class="timeline"></div>
+        </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="section">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">إعدادات الجمعية</span>
+            </div>
+            <form onsubmit="app.saveSettings(event)">
+                <div class="form-group">
+                    <label>قيمة السهم الشهري</label>
+                    <input type="number" id="setAmount" min="1" required>
+                </div>
+                <div class="stats-container" style="gap: 10px;">
+                    <div class="form-group" style="margin:0;">
+                        <label>يوم التسليم (مبدئي)</label>
+                        <input type="number" id="setPayDay" min="1" max="31" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>يوم التوزيع (مبدئي)</label>
+                        <input type="number" id="setPayoutDay" min="1" max="31" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ بداية الجمعية</label>
+                    <input type="date" id="setStartDate" required>
+                    <small style="color:var(--text-light)">يستخدم كنقطة انطلاق لحساب الأشهر المتوقعة</small>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">النسخ الاحتياطي</span>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:15px;">
+                احفظ بيانات الجمعية كملف واستعادتها في أي وقت.
+            </p>
+            <div class="stats-container" style="gap:10px;">
+                <button class="btn btn-secondary" onclick="app.downloadBackup()">
+                    <span>⬇️</span> تحميل نسخة احتياطية (JSON)
+                </button>
+                <div style="position: relative; overflow: hidden; display: inline-block; width: 100%;">
+                     <button class="btn btn-outline" style="background: white;">
+                        <span>⬆️</span> استرجاع نسخة احتياطية
+                    </button>
+                    <input type="file" id="restoreFile" accept=".json" onchange="app.restoreBackup(this)" 
+                           style="font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer;">
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="border: 1px solid #ffcdd2;">
+            <div class="card-header">
+                <span class="card-title" style="color: var(--danger)">منطقة الخطر</span>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-light)">سيتم حذف جميع البيانات بما في ذلك السجل التاريخي.</p>
+            <button class="btn btn-danger" onclick="app.resetAll()">حذف كل البيانات</button>
+        </div>
+    </section>
+</main>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="app.nav('dashboard', this)">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">الرئيسية</span>
+    </div>
+    <div class="nav-item" onclick="app.nav('participants', this)">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">الأعضاء</span>
+    </div>
+    <div class="nav-item" onclick="app.nav('reports', this)">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">التقارير</span>
+    </div>
+    <div class="nav-item" onclick="app.nav('settings', this)">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">الإعدادات</span>
+    </div>
+</nav>
+
+<div id="toast">تمت العملية</div>
+
+<script>
+const app = {
+    data: {
+        settings: {
+            sharePrice: 100,
+            payDay: 5,
+            payoutDay: 10,
+            startDate: new Date().toISOString().split('T')[0]
+        },
+        members: [], 
+        currentCycle: 1,
+        currentCyclePayments: {}, 
+        history: [] 
+    },
+
+    getHijriMonthYear(dateObj = new Date()) {
+        return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { month: 'long', year: 'numeric' }).format(dateObj);
+    },
+    
+    getCurrentHijriMonthName() {
+        return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { month: 'long' }).format(new Date());
+    },
+
+    // NEW LOGIC: Calculate projected Hijri month based on Order and Start Date
+    getProjectedHijriDate(order) {
+        if (!this.data.settings.startDate) return '-';
+        const start = new Date(this.data.settings.startDate);
+        // Add (order - 1) months to the start date
+        start.setMonth(start.getMonth() + (order - 1));
+        return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { month: 'long', year: 'numeric' }).format(start);
+    },
+
+    init() {
+        const saved = localStorage.getItem('jamiaPro_v8');
+        if (saved) {
+            try {
+                this.data = JSON.parse(saved);
+                if (!this.data.currentCyclePayments) this.data.currentCyclePayments = {};
+            } catch(e) { console.error("Data corrupted", e); }
+        }
+        this.render();
+        this.updateHeaderDate();
+    },
+
+    saveData() {
+        localStorage.setItem('jamiaPro_v8', JSON.stringify(this.data));
+        this.render();
+    },
+
+    nav(sectionId, el) {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        this.render(); 
+    },
+
+    addMember(e) {
+        e.preventDefault();
+        const name = document.getElementById('memName').value;
+        const order = parseInt(document.getElementById('memOrder').value);
+        const shares = parseInt(document.getElementById('memShares').value);
+
+        if(this.data.members.some(m => m.order === order)) {
+            this.showToast('رقم الدور موجود مسبقاً!');
+            return;
+        }
+
+        this.data.members.push({
+            id: Date.now(),
+            name, order, shares,
+            received: false
+        });
+        
+        this.data.members.sort((a,b) => a.order - b.order);
+        this.saveData();
+        document.getElementById('addMemberForm').reset();
+        this.showToast('تمت الإضافة بنجاح');
+    },
+
+    deleteMember(id) {
+        if(!confirm('حذف العضو نهائياً؟')) return;
+        this.data.members = this.data.members.filter(m => m.id !== id);
+        delete this.data.currentCyclePayments[id];
+        this.saveData();
+    },
+
+    togglePay(id) {
+        const currentStatus = this.data.currentCyclePayments[id] || false;
+        this.data.currentCyclePayments[id] = !currentStatus;
+        this.saveData();
+    },
+
+    saveSettings(e) {
+        e.preventDefault();
+        this.data.settings.sharePrice = parseInt(document.getElementById('setAmount').value);
+        this.data.settings.payDay = parseInt(document.getElementById('setPayDay').value);
+        this.data.settings.payoutDay = parseInt(document.getElementById('setPayoutDay').value);
+        this.data.settings.startDate = document.getElementById('setStartDate').value;
+        this.saveData();
+        this.showToast('تم حفظ الإعدادات');
+    },
+
+    downloadBackup() {
+        const dataStr = JSON.stringify(this.data, null, 2);
+        const blob = new Blob([dataStr], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jamia_backup_${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        this.showToast('تم تحميل النسخة الاحتياطية');
+    },
+
+    restoreBackup(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const json = JSON.parse(e.target.result);
+                if (json.members && Array.isArray(json.members) && json.settings) {
+                    if(confirm('هل تريد استبدال جميع البيانات الحالية؟')) {
+                        this.data = json;
+                        this.saveData();
+                        this.showToast('تم استرجاع النسخة الاحتياطية');
+                        input.value = ''; 
+                    }
+                } else { alert('ملف غير صالح'); }
+            } catch (err) { alert('خطأ في قراءة الملف'); }
+        };
+        reader.readAsText(file);
+    },
+
+    closeMonth() {
+        const recipient = this.getCurrentRecipient();
+        if(!recipient) {
+            alert('اكتملت جميع الأدوار!');
+            return;
+        }
+        
+        const currentTotal = this.calculateTotal();
+        const currentHijri = this.getHijriMonthYear();
+        
+        const dateInput = document.getElementById('closeMonthDate');
+        const selectedDate = dateInput.value;
+        
+        if(!selectedDate) {
+            alert('يرجى اختيار تاريخ التسليم');
+            return;
+        }
+
+        if(!confirm(`تأكيد إغلاق شهر ${this.getCurrentHijriMonthName()}؟\n\nيستحق: ${recipient.name}\nالمبلغ: ${currentTotal}\nتاريخ التسليم: ${selectedDate}`)) return;
+
+        const cyclePayments = this.data.members.map(m => ({
+            memberId: m.id,
+            name: m.name,
+            paid: !!this.data.currentCyclePayments[m.id]
+        }));
+
+        this.data.history.unshift({
+            cycle: this.data.currentCycle,
+            monthName: currentHijri, 
+            recipientName: recipient.name,
+            amount: currentTotal,
+            date: selectedDate, 
+            payments: cyclePayments
+        });
+
+        recipient.received = true;
+        this.data.currentCyclePayments = {};
+        this.data.currentCycle++;
+        this.saveData();
+        this.showToast('تم إغلاق الشهر وتسجيل العملية');
+    },
+
+    calculateTotal() {
+        return this.data.members.reduce((sum, m) => sum + (m.shares * this.data.settings.sharePrice), 0);
+    },
+
+    getCurrentRecipient() {
+        return this.data.members.filter(m => !m.received).sort((a,b) => a.order - b.order)[0];
+    },
+
+    resetAll() {
+        if(confirm('هل أنت متأكد 100٪؟ سيتم حذف كل شيء!')) {
+            localStorage.removeItem('jamiaPro_v8');
+            location.reload();
+        }
+    },
+
+    updateHeaderDate() {
+        document.getElementById('headerHijriDate').innerText = this.getHijriMonthYear();
+        document.getElementById('nextMonthName').innerText = this.getCurrentHijriMonthName();
+    },
+
+    render() {
+        const total = this.calculateTotal();
+        const recipient = this.getCurrentRecipient();
+        // const currentHijriName = this.getCurrentHijriMonthName(); 
+
+        // 1. Dashboard
+        document.getElementById('dashTotal').innerText = total.toLocaleString();
+        document.getElementById('dashMembers').innerText = this.data.members.length;
+        
+        const todayStr = new Date().toISOString().split('T')[0];
+        const dateInput = document.getElementById('closeMonthDate');
+        if (!dateInput.value) dateInput.value = todayStr;
+        
+        const turnContent = document.getElementById('currentTurnContent');
+        if(recipient) {
+            turnContent.innerHTML = `
+                <div class="turn-avatar">${recipient.name.charAt(0)}</div>
+                <h3 style="margin:0; color:var(--primary-dark)">${recipient.name}</h3>
+                <p style="margin:5px 0; font-size:0.9rem;">الترتيب: ${recipient.order} | الأسهم: ${recipient.shares}</p>
+                <div class="highlight-amount">${total.toLocaleString()} ريال</div>
+            `;
+            document.getElementById('currentTurnCard').classList.remove('hidden');
+        } else {
+            turnContent.innerHTML = `<p class="text-accent">اكتملت الدورة ✨</p>`;
+        }
+
+        // 2. NEW: Dashboard Overview Table (Using Projected Hijri Logic)
+        const dashTbody = document.getElementById('dashOverviewBody');
+        dashTbody.innerHTML = '';
+        if(this.data.members.length === 0) {
+            dashTbody.innerHTML = '<tr><td colspan="4" class="text-center">لا يوجد أعضاء</td></tr>';
+        } else {
+            this.data.members.sort((a,b) => a.order - b.order).forEach(m => {
+                // USE NEW LOGIC HERE
+                const projectedHijri = this.getProjectedHijriDate(m.order);
+
+                let receiptAmount = '-';
+                let status = '';
+                let rowStyle = '';
+
+                if (m.received) {
+                    status = '<span class="badge badge-blue">استلم سابقاً</span>';
+                    receiptAmount = '0';
+                } else if (recipient && recipient.id === m.id) {
+                    status = '<span class="badge badge-orange" style="background:var(--accent);color:#fff">الدور الحالي</span>';
+                    receiptAmount = total.toLocaleString() + ' ريال';
+                    rowStyle = 'background:#fffde7';
+                } else {
+                    status = '<span style="color:var(--text-light); font-size:0.85rem;">ينتظر دوره</span>';
+                    receiptAmount = '0';
+                }
+
+                dashTbody.innerHTML += `
+                    <tr style="${rowStyle}">
+                        <td><strong>${m.name}</strong></td>
+                        <td>${projectedHijri}</td>
+                        <td style="font-weight:bold; color:${receiptAmount !== '0' && receiptAmount !== '-' ? 'var(--primary-dark)' : 'inherit'}">${receiptAmount}</td>
+                        <td>${status}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 3. Members List (Payment allowed for everyone)
+        const list = document.getElementById('membersList');
+        list.innerHTML = '';
+        if(this.data.members.length === 0) list.innerHTML = '<p class="text-center">لا يوجد أعضاء</p>';
+        
+        this.data.members.sort((a,b) => a.order - b.order).forEach(m => {
+            const isRecipient = recipient && recipient.id === m.id;
+            const hasPaid = !!this.data.currentCyclePayments[m.id];
+
+            let statusHtml = m.received 
+                ? `<span class="badge badge-blue">استلم</span>`
+                : (hasPaid ? `<span class="badge badge-green">مدفوع</span>` : `<span class="badge badge-orange">غير مدفوع</span>`);
+            
+            if (isRecipient) statusHtml += ` <span class="badge badge-orange" style="background:var(--accent);color:#fff">الدور الحالي</span>`;
+
+            const div = document.createElement('div');
+            div.className = 'member-row';
+            if (isRecipient) {
+                div.style.background = '#fffde7';
+                div.style.border = '1px solid var(--accent)';
+                div.style.borderRadius = '8px';
+                div.style.padding = '10px';
+            }
+
+            let payButton = '';
+            const btnClass = m.received ? 'btn-sm btn-secondary' : 'btn-sm btn-outline';
+            payButton = `<button class="btn ${btnClass}" onclick="app.togglePay(${m.id})">${hasPaid ? 'إلغاء الدفع' : 'تأكيد الدفع'}</button>`;
+            
+            div.innerHTML = `
+                <div class="m-info">
+                    <h4>${m.order}. ${m.name}</h4>
+                    <div class="m-sub">${m.shares} سهم = ${(m.shares * this.data.settings.sharePrice).toLocaleString()}</div>
+                    <div style="margin-top:4px;">${statusHtml}</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-end;">
+                    ${payButton}
+                    <button class="btn btn-danger btn-sm" onclick="app.deleteMember(${m.id})" style="padding: 2px 8px; font-size:0.8rem; border:none;">×</button>
+                </div>
+            `;
+            list.appendChild(div);
+        });
+
+        // 4. Settings Inputs
+        document.getElementById('setAmount').value = this.data.settings.sharePrice;
+        document.getElementById('setPayDay').value = this.data.settings.payDay;
+        document.getElementById('setPayoutDay').value = this.data.settings.payoutDay;
+        document.getElementById('setStartDate').value = this.data.settings.startDate;
+
+        // 5. Reports - Current Status (All Members)
+        const tbody = document.getElementById('reportCurrentBody');
+        tbody.innerHTML = '';
+        this.data.members.sort((a,b) => a.order - b.order).forEach(m => {
+            const hasPaid = !!this.data.currentCyclePayments[m.id];
+            let status = hasPaid ? '✅ نعم' : '❌ لا';
+            
+            let note = '';
+            if (recipient && recipient.id === m.id) note = '🏆 يستحق';
+            else if (m.received) note = '📦 استلم سابقاً';
+
+            tbody.innerHTML += `
+                <tr style="${recipient && recipient.id === m.id ? 'background:#fff8e1' : ''}">
+                    <td>${m.name}</td>
+                    <td>${status}</td>
+                    <td style="font-size:0.85rem; color:var(--text-light)">${note}</td>
+                </tr>
+            `;
+        });
+
+        // 6. Reports - Receipt History Timeline
+        const histContainer = document.getElementById('historyTimeline');
+        histContainer.innerHTML = '';
+        if(this.data.history.length === 0) {
+            histContainer.innerHTML = '<p class="text-center" style="font-size:0.9rem; color:#aaa;">لم تبدأ الدورات بعد</p>';
+        } else {
+            this.data.history.forEach((h, index) => {
+                const gregDateObj = new Date(h.date);
+                const hijriDateStr = this.getHijriMonthYear(gregDateObj);
+
+                let detailsTable = '';
+                if(h.payments && h.payments.length > 0) {
+                    detailsTable = `
+                        <div class="history-details" id="hist-details-${index}">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>العضو</th>
+                                        <th>حالة الدفع في هذه الدورة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${h.payments.map(p => `
+                                        <tr>
+                                            <td>${p.name}</td>
+                                            <td>${p.paid ? '<span style="color:var(--success)">مدفوع ✅</span>' : '<span style="color:var(--danger)">غير مدفوع ❌</span>'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                histContainer.innerHTML += `
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="t-month">📅 ${hijriDateStr}</span>
+                            <div class="t-greg">الميلادي: ${h.date}</div>
+                            
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <strong>المستلم: ${h.recipientName}</strong>
+                                <span class="t-amount">${h.amount.toLocaleString()} ريال</span>
+                            </div>
+                            
+                            <button class="btn btn-sm btn-secondary" onclick="document.getElementById('hist-details-${index}').classList.toggle('show')">
+                                <span>🔍</span> عرض تفاصيل الدفعات
+                            </button>
+                            ${detailsTable}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    },
+
+    showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => app.init());
+</script>
+</body>
+</html>
+```
